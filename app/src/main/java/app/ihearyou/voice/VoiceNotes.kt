@@ -521,7 +521,7 @@ class VoiceNotes(
         scope.launch(Dispatchers.IO) {
             try {
                 for (ref in audio) {
-                    val bytes = MarmotHost.download(m.groupId, ref)
+                    val bytes = MarmotHost.download(m.groupId, m.messageId, ref)
                     val f = File(context.cacheDir, "reply-${m.messageId.take(12)}").apply { writeBytes(bytes) }
                     try { speaker.play(f) } finally { f.delete() }
                 }

@@ -87,7 +87,7 @@ Any 2xx is success. Only `https://` URLs are accepted.
 
 ### White Noise
 
-MarmotKit 0.14.0 (MDK's UniFFI bindings, `tools/marmotkit/fetch.sh`) runs one runtime in the app
+MarmotKit (MDK's UniFFI bindings; the pinned release is the default in `tools/marmotkit/fetch.sh`) runs one runtime in the app
 process, with White Noise's deployment preset (its media servers, recovery relays, key-package
 preferences). The app creates its own identity on first use: relay lists (10002, 10050 inbox) and
 a key package are published to `wss://relay.damus.io`, `wss://relay.primal.net`, `wss://nos.lol`.

@@ -456,8 +456,12 @@ object MarmotHost {
         if (sent.acceptDisposition != SendAcceptDispositionFfi.PUBLISHED) log("white noise: send accepted, ${sent.acceptDisposition}")
     }
 
-    suspend fun download(groupId: String, ref: MediaAttachmentReferenceFfi): ByteArray = io { m, acct ->
-        m.downloadMedia(acct, groupId, ref).plaintext
+    /**
+     * The attachment [ref] carried by message [messageId]. MarmotKit 0.24 checks that the message
+     * really carries the reference before it fetches anything (MediaUnfetchable otherwise).
+     */
+    suspend fun download(groupId: String, messageId: String, ref: MediaAttachmentReferenceFfi): ByteArray = io { m, acct ->
+        m.downloadMedia(acct, groupId, messageId, ref).plaintext
     }
 
     private suspend fun <T> io(block: suspend (Marmot, String) -> T): T = withContext(Dispatchers.IO) {
