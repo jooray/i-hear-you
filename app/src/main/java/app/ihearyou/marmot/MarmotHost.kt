@@ -131,7 +131,6 @@ object MarmotHost {
                 npub.value = m.npub(acct.accountIdHex)
                 profileName.value = runCatching { m.userProfile(acct.accountIdHex) }.getOrNull()?.let { it.displayName ?: it.name }
                 refreshGroups()
-                followReinits(m, acct.label)
                 events = scope.launch { pump(m) }
                 phase.value = Phase.READY
                 log("white noise: ready as ${npub.value}")
@@ -141,6 +140,7 @@ object MarmotHost {
                     ensureKeyPackage(m, label)
                     logChangesNotDelivered(m, label)
                 }
+                scope.launch { followReinits(m, label); logExternalTreeInvites(m, label) }
             } catch (t: Throwable) {
                 phase.value = Phase.FAILED
                 // some MarmotKit errors carry an empty message or only ids: name the error instead
@@ -306,11 +306,12 @@ object MarmotHost {
             while (scope.isActive) {
                 when (val e = sub.next() ?: break) {
                     is MarmotEventFfi.MessageReceived -> onMessage(m, e.received.message)
-                    is MarmotEventFfi.GroupJoined, is MarmotEventFfi.GroupStateUpdated -> {
+                    // a ReInit successor arrives as a join
+                    is MarmotEventFfi.GroupJoined -> {
                         refreshGroups()
-                        account?.let { followReinits(m, it) }
+                        account?.let { a -> scope.launch { followReinits(m, a) } }
                     }
-                    is MarmotEventFfi.WelcomeDeliveryPending -> refreshGroups()
+                    is MarmotEventFfi.GroupStateUpdated, is MarmotEventFfi.WelcomeDeliveryPending -> refreshGroups()
                     is MarmotEventFfi.AccountError -> log("white noise: account error")
                     else -> {}
                 }
@@ -355,6 +356,18 @@ object MarmotHost {
         onIncoming?.invoke(Incoming(msg.groupIdHex, msg.messageIdHex, msg.sender, text, media, at))
     }
 
+    /** Ids [followReinits] asked about that had no successor; not asked again in this process. */
+    private val noSuccessor = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
+
+    /**
+     * Invites whose ratchet tree is hosted outside White Noise's media servers wait for consent
+     * (MarmotKit 0.24); the app has no screen for them yet, so they are at least logged.
+     */
+    private suspend fun logExternalTreeInvites(m: Marmot, acct: String) {
+        val n = runCatching { m.pendingExternalTreeInvites(acct).size }.getOrNull() ?: return
+        if (n > 0) log("white noise: $n invite(s) wait for consent to fetch their group from an outside server; not shown")
+    }
+
     /**
      * Moves this app's per-group settings (the destination, the mention) to the successor of a
      * group MDK re-initialised ([VoiceSettings.moveGroup]); without it notes would fail with
@@ -362,9 +375,10 @@ object MarmotHost {
      */
     private suspend fun followReinits(m: Marmot, acct: String) {
         val settings = app.ihearyou.voice.VoiceSettings(appContext ?: return)
-        val listed = groups.value.map { it.id }.toSet()
+        val listed = groups.value.map { it.id }.toSet() + noSuccessor
         app.ihearyou.voice.VoiceSettings.successors(settings.groupIds(), listed) { old ->
             runCatching { m.groupDetails(acct, old).group.groupIdHex }.getOrNull()
+                .also { if (it == null || it == old) noSuccessor += old }
         }.forEach { (old, new) ->
             log("white noise: group ${old.take(8)} continues as ${new.take(8)} (ReInit), its settings move with it")
             settings.moveGroup(old, new)
