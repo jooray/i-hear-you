@@ -32,6 +32,31 @@ enum class ReplyMode(@StringRes val labelRes: Int, @StringRes val hintRes: Int) 
 class VoiceSettings(context: Context) {
 
     companion object {
+        /**
+         * The preference edits that move group [old]'s settings to [new]: what to write and what
+         * to remove. [values] are the stored strings by key.
+         */
+        fun groupMove(values: Map<String, String?>, old: String, new: String): Pair<Map<String, String>, Set<String>> {
+            val put = mutableMapOf<String, String>()
+            val remove = mutableSetOf<String>()
+            if (values["wn_group"] == old) put["wn_group"] = new
+            for (prefix in listOf("wn_mention:", "wn_mention_name:")) {
+                val v = values[prefix + old] ?: continue
+                if (values[prefix + new] == null) put[prefix + new] = v
+                remove += prefix + old
+            }
+            return put to remove
+        }
+
+        /**
+         * Old id to successor id, for each [known] group id that is no longer [listed] and that MDK
+         * now reports under another id ([current] is null for a group it does not know). Once the
+         * successor of a re-initialised group joins, the old id leaves the group list and MDK
+         * answers for the successor when asked by the old id.
+         */
+        suspend fun successors(known: Set<String>, listed: Set<String>, current: suspend (String) -> String?): Map<String, String> =
+            (known - listed).mapNotNull { old -> current(old)?.takeIf { it != old }?.let { old to it } }.toMap()
+
         val LENGTHS_MIN = listOf(2, 5, 10, 25, 60)
         const val DEFAULT_LENGTH_MIN = 5
         /** Replies after a note are read for this long when the mode is AFTER_NOTE. */
@@ -135,6 +160,23 @@ class VoiceSettings(context: Context) {
 
     /** The mentioned member's name when it was picked, shown while the member list loads. */
     fun mentionName(groupId: String): String? = prefs.getString("wn_mention_name:$groupId", null)
+
+    /** The groups this app keeps settings for: the destination and any with a mention. */
+    fun groupIds(): Set<String> =
+        prefs.all.keys.mapNotNull { k -> k.removePrefix("wn_mention:").takeIf { it != k } }.toSet() + listOfNotNull(group)
+
+    /**
+     * Hands [old]'s settings to [new], its successor after an MLS ReInit (MarmotKit 0.24 upgrades a
+     * group to the post-quantum ciphersuite that way, under a new id): the destination follows,
+     * and the mention moves unless [new] has its own.
+     */
+    fun moveGroup(old: String, new: String) {
+        val (put, remove) = groupMove(prefs.all.mapValues { it.value as? String }, old, new)
+        prefs.edit().apply {
+            put.forEach { (k, v) -> putString(k, v) }
+            remove.forEach { remove(it) }
+        }.apply()
+    }
 
     fun setMention(groupId: String, pubkey: String?, name: String?) {
         val hex = pubkeyHex(pubkey)

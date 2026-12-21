@@ -83,6 +83,7 @@ object MarmotHost {
     private var marmot: Marmot? = null
     private var account: String? = null
     private var accountHex: String? = null
+    private var appContext: Context? = null
     private var events: Job? = null
     private var nativeReady = false
 
@@ -123,12 +124,14 @@ object MarmotHost {
                 val m = opened!!
                 m.start()
                 marmot = m
+                appContext = context.applicationContext
                 val acct = ensureAccount(m, app.ihearyou.voice.VoiceSettings(context).whiteNoiseName ?: DEFAULT_NAME)
                 account = acct.label
                 accountHex = acct.accountIdHex
                 npub.value = m.npub(acct.accountIdHex)
                 profileName.value = runCatching { m.userProfile(acct.accountIdHex) }.getOrNull()?.let { it.displayName ?: it.name }
                 refreshGroups()
+                followReinits(m, acct.label)
                 events = scope.launch { pump(m) }
                 phase.value = Phase.READY
                 log("white noise: ready as ${npub.value}")
@@ -303,7 +306,10 @@ object MarmotHost {
             while (scope.isActive) {
                 when (val e = sub.next() ?: break) {
                     is MarmotEventFfi.MessageReceived -> onMessage(m, e.received.message)
-                    is MarmotEventFfi.GroupJoined, is MarmotEventFfi.GroupStateUpdated,
+                    is MarmotEventFfi.GroupJoined, is MarmotEventFfi.GroupStateUpdated -> {
+                        refreshGroups()
+                        account?.let { followReinits(m, it) }
+                    }
                     is MarmotEventFfi.WelcomeDeliveryPending -> refreshGroups()
                     is MarmotEventFfi.AccountError -> log("white noise: account error")
                     else -> {}
@@ -347,6 +353,22 @@ object MarmotHost {
         // a mention (@npub1…) reads aloud as a name, not 63 characters
         val text = Mentions.readable(msg.plaintext) { hex -> runCatching { m.displayName(hex) }.getOrNull() }
         onIncoming?.invoke(Incoming(msg.groupIdHex, msg.messageIdHex, msg.sender, text, media, at))
+    }
+
+    /**
+     * Moves this app's per-group settings (the destination, the mention) to the successor of a
+     * group MDK re-initialised ([VoiceSettings.moveGroup]); without it notes would fail with
+     * "group gone" and replies from the group would be dropped.
+     */
+    private suspend fun followReinits(m: Marmot, acct: String) {
+        val settings = app.ihearyou.voice.VoiceSettings(appContext ?: return)
+        val listed = groups.value.map { it.id }.toSet()
+        app.ihearyou.voice.VoiceSettings.successors(settings.groupIds(), listed) { old ->
+            runCatching { m.groupDetails(acct, old).group.groupIdHex }.getOrNull()
+        }.forEach { (old, new) ->
+            log("white noise: group ${old.take(8)} continues as ${new.take(8)} (ReInit), its settings move with it")
+            settings.moveGroup(old, new)
+        }
     }
 
     fun refreshGroups() {
