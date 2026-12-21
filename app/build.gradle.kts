@@ -26,8 +26,8 @@ android {
         applicationId = "app.ihearyou"
         minSdk = 31
         targetSdk = 36
-        versionCode = 8
-        versionName = "0.3.3"
+        versionCode = 9
+        versionName = "0.3.4"
     }
     signingConfigs {
         if (keystoreProperties.getProperty("storeFile") != null) {

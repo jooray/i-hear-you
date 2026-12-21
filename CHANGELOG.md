@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.4 (2026-12-21)
+
+### Changed
+
+- White Noise runs on MarmotKit 0.24 (was 0.18), the post-quantum upgrade. Your groups keep
+  working: White Noise groups are moved to the new cipher suite and I Hear You follows them, so
+  the voice-note destination and the mention you picked stay with the group. The first start
+  upgrades the account database; an older version of I Hear You cannot open it afterwards, so
+  there is no going back to 0.3.3 without setting White Noise up again.
+
 ## 0.3.3 (2026-11-22)
 
 ### Changed
