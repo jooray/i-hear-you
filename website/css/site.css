@@ -70,7 +70,7 @@ a:hover{text-decoration-thickness:2px}
 /* notice */
 .notice{border:1px solid var(--rule-strong);background:var(--plate-alt);padding:16px;margin:0 0 0;font-size:16px}
 .notice strong{font-weight:700}
-.notice-wrap{padding:0 0 8px}
+.notice-wrap{padding:0 0 40px}
 
 /* sections */
 section{padding:48px 0;border-top:1px solid var(--rule)}
@@ -110,6 +110,7 @@ p{margin:0 0 14px;max-width:40em}
 .band h2{color:var(--on-band)}
 .band .label{color:var(--on-band-muted)}
 .band p{font-size:18px}
+.band p a:not(.key){color:var(--on-band)}
 .band .key{background:var(--on-band);color:var(--band);border-color:var(--on-band);border-bottom-color:var(--on-band-muted)}
 .band .key:hover{background:var(--plate-alt)}
 .band .stamp{border-color:var(--on-band);color:var(--on-band)}
