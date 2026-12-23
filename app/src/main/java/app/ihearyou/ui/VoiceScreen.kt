@@ -413,7 +413,8 @@ private fun RecentPlate(notes: List<Note>) {
         if (notes.isEmpty()) {
             Text(stringResource(R.string.voice_recent_empty), style = MaterialTheme.typography.bodySmall, color = p.inkMuted)
         }
-        notes.take(12).forEachIndexed { i, n ->
+        // older ones only when they still have to be saved
+        (notes.take(12) + notes.drop(12).filter { it.unsaved }).forEachIndexed { i, n ->
             if (i > 0) HairRule()
             Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -427,7 +428,7 @@ private fun RecentPlate(notes: List<Note>) {
                 val status = when (n.delivery) {
                     Delivery.RECORDING -> stringResource(R.string.voice_state_recording)
                     Delivery.PROCESSING -> stringResource(R.string.voice_state_processing)
-                    Delivery.SAVED -> stringResource(R.string.voice_state_saved)
+                    Delivery.SAVED -> stringResource(if (n.savedAs == null) R.string.voice_state_not_saved else R.string.voice_state_saved)
                     Delivery.SENT -> stringResource(
                         if (n.savedAs == null) R.string.voice_state_sent_not_saved else R.string.voice_state_sent,
                         stringResource(n.destination.labelRes),
@@ -438,12 +439,12 @@ private fun RecentPlate(notes: List<Note>) {
                 Text(
                     status + if (n.transcript) " · " + stringResource(R.string.voice_state_transcript) else "",
                     style = InstrumentType.plate.copy(fontSize = 9.sp),
-                    color = if (n.delivery == Delivery.FAILED) p.fault else p.inkMuted,
+                    color = if (n.delivery == Delivery.FAILED || n.unsaved) p.fault else p.inkMuted,
                 )
                 n.savedAs?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = p.inkMuted, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                 (n.error ?: n.transcriptError)?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = p.fault, maxLines = 2, overflow = TextOverflow.Ellipsis) }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 6.dp)) {
-                    if (n.delivery == Delivery.FAILED) {
+                    if (n.delivery == Delivery.FAILED || n.unsaved) {
                         Key(stringResource(R.string.voice_retry), onClick = { RemoteService.commands.trySend(Cmd.VoiceRetry(n.id)) }, dense = true, tone = KeyTone.Primary)
                     }
                     if (n.delivery != Delivery.RECORDING && n.delivery != Delivery.PROCESSING) {

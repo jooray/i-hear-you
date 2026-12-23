@@ -34,4 +34,19 @@ class WorkingFilesTest {
         assertTrue(WorkingFiles.wavDone(encoded = true, Transcription.AUDIO, transcript = false))
         assertTrue(WorkingFiles.wavDone(encoded = true, Transcription.TEXT, transcript = true))
     }
+
+    @Test fun `pruning never deletes the only copy of a recording`() {
+        val (kept, old) = WorkingFiles.prune((1..10).toList(), keep = 3) { it == 7 }
+        assertEquals(listOf(1, 2, 3, 7), kept)
+        assertEquals(listOf(4, 5, 6, 8, 9, 10), old)
+    }
+
+    @Test fun `a WAV with only its header has nothing in it`() {
+        val wav = File(dir, "audio.wav")
+        assertFalse(WorkingFiles.hasSound(wav))
+        wav.writeBytes(ByteArray(44))
+        assertFalse(WorkingFiles.hasSound(wav))
+        wav.writeBytes(ByteArray(46))
+        assertTrue(WorkingFiles.hasSound(wav))
+    }
 }

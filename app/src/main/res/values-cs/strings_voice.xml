@@ -77,6 +77,7 @@
     <string name="voice_state_not_saved">NEULOŽENO</string>
     <string name="voice_state_sent_not_saved">ODESLÁNO: %1$s · NEULOŽENO</string>
     <string name="voice_save_error">Uložení selhalo: %1$s</string>
+    <string name="voice_nothing_recorded">Nic se nenahrálo.</string>
     <string name="voice_state_transcript">PŘEPIS</string>
     <string name="voice_retry">Zkusit znovu</string>
     <string name="voice_delete">Smazat</string>

@@ -8,6 +8,10 @@
   saved. It now says "not saved", tells you in a notification, and Retry saves it.
 - When encoding a note failed or the app was killed during it, the only complete copy of the
   recording was deleted. It now stays until the encoded file is whole.
+- A note that was sent but could not be saved has Retry too, and it only saves; a second tap on
+  Retry no longer sends the note twice.
+- Notes that were never saved to your folder are no longer removed from the app when the list grows
+  past 40.
 
 ## 0.3.4 (2026-12-21)
 

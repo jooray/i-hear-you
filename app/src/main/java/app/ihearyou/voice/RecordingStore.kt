@@ -31,6 +31,9 @@ data class Note(
     val delivery: Delivery = Delivery.RECORDING,
     val error: String? = null,
 ) {
+    /** Finished, but without a copy in the user's folder. */
+    val unsaved: Boolean get() = savedAs == null && delivery != Delivery.RECORDING && delivery != Delivery.PROCESSING
+
     fun json(): JSONObject = JSONObject()
         .put("id", id).put("startedAt", startedAt).put("durationMs", durationMs)
         .put("destination", destination.name).put("mic", mic).put("savedAs", savedAs)
@@ -56,7 +59,7 @@ data class Note(
 class RecordingStore(private val context: Context) {
 
     companion object {
-        /** Notes in the recent list; older working folders are removed. */
+        /** Notes in the recent list; older working folders are removed, unless they hold the only copy. */
         private const val KEEP = 40
         val notes = MutableStateFlow<List<Note>>(emptyList())
         private val nameFormat = DateTimeFormatter.ofPattern("yyyy-MM-dd HH-mm-ss")
@@ -68,6 +71,10 @@ class RecordingStore(private val context: Context) {
     fun wav(id: String) = File(dir(id), "audio.wav")
     fun m4a(id: String) = File(dir(id), "audio.m4a")
     fun transcriptFile(id: String) = File(dir(id), "transcript.txt")
+
+    /** The recording is still in app storage, encoded or as the WAV. */
+    fun hasAudio(id: String): Boolean =
+        File(root, "$id/audio.m4a").length() > 0 || WorkingFiles.hasSound(File(root, "$id/audio.wav"))
 
     fun transcript(id: String): String? = transcriptFile(id).takeIf { it.exists() }?.readText()?.ifBlank { null }
 
@@ -84,8 +91,9 @@ class RecordingStore(private val context: Context) {
         val all = root.listFiles().orEmpty().filter { it.isDirectory }
             .mapNotNull { d -> runCatching { Note.of(JSONObject(File(d, "note.json").readText())) }.getOrNull() }
             .sortedByDescending { it.startedAt }
-        all.drop(KEEP).forEach { File(root, it.id).deleteRecursively() }
-        notes.value = all.take(KEEP)
+        val (kept, old) = WorkingFiles.prune(all, KEEP) { it.savedAs == null && hasAudio(it.id) }
+        old.forEach { File(root, it.id).deleteRecursively() }
+        notes.value = kept
     }
 
     /** Working folders whose recording never finished (the process died mid-note). */
