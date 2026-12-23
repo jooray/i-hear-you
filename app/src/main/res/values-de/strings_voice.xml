@@ -74,6 +74,9 @@
     <string name="voice_state_saved">GESPEICHERT</string>
     <string name="voice_state_sent">GESPEICHERT · GESENDET: %1$s</string>
     <string name="voice_state_failed">GESPEICHERT · %1$s FEHLGESCHLAGEN</string>
+    <string name="voice_state_not_saved">NICHT GESPEICHERT</string>
+    <string name="voice_state_sent_not_saved">GESENDET: %1$s · NICHT GESPEICHERT</string>
+    <string name="voice_save_error">Speichern fehlgeschlagen: %1$s</string>
     <string name="voice_state_transcript">TRANSKRIPT</string>
     <string name="voice_retry">Erneut versuchen</string>
     <string name="voice_delete">Löschen</string>
@@ -125,6 +128,8 @@
     <string name="voice_notif_micfail_body">Was bis dahin aufgenommen wurde, ist gespeichert.</string>
     <string name="voice_notif_failed_title">%1$s: nicht gesendet</string>
     <string name="voice_notif_failed_body">Die Aufnahme ist gespeichert (%1$s). Erneut versuchen sendet sie noch einmal.</string>
+    <string name="voice_notif_unsaved_title">Sprachnotiz nicht gespeichert</string>
+    <string name="voice_notif_unsaved_body">Sie konnte nicht in Ihren Ordner geschrieben werden. I Hear You hat die Aufnahme noch: Prüfen Sie den Ordner auf dem Bildschirm Sprache und tippen Sie in der Liste der Notizen auf Erneut versuchen.</string>
     <string name="voice_notif_share_title">Sprachnachricht bereit zum Teilen</string>
     <string name="voice_notif_share_body">Tippen, um eine App zu wählen.</string>
     <string name="voice_share_title">Sprachnachricht teilen</string>

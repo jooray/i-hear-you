@@ -16,7 +16,10 @@ object AacEncoder {
     const val MIME = "audio/mp4"
     private const val BITRATE = 32_000
 
-    fun encode(wav: File, out: File) {
+    /** [out] appears only when it is complete. */
+    fun encode(wav: File, out: File) = WorkingFiles.writeWhole(out) { encodeTo(wav, it) }
+
+    private fun encodeTo(wav: File, out: File) {
         val rate = VoiceRecorder.SAMPLE_RATE
         val format = MediaFormat.createAudioFormat(MediaFormat.MIMETYPE_AUDIO_AAC, rate, 1).apply {
             setInteger(MediaFormat.KEY_AAC_PROFILE, MediaCodecInfo.CodecProfileLevel.AACObjectLC)
@@ -26,10 +29,10 @@ object AacEncoder {
         val codec = MediaCodec.createEncoderByType(MediaFormat.MIMETYPE_AUDIO_AAC)
         codec.configure(format, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
         codec.start()
-        out.delete()
         val muxer = MediaMuxer(out.path, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
         var track = -1
         var muxing = false
+        var complete = false
         val info = MediaCodec.BufferInfo()
         val input = RandomAccessFile(wav, "r")
         try {
@@ -76,11 +79,14 @@ object AacEncoder {
                     }
                 }
             }
+            // writes the index the file cannot be played without: a failure here is a failed encode
+            muxer.stop()
+            complete = true
         } finally {
             runCatching { input.close() }
             runCatching { codec.stop() }
             codec.release()
-            if (muxing) runCatching { muxer.stop() }
+            if (muxing && !complete) runCatching { muxer.stop() }
             runCatching { muxer.release() }
         }
     }

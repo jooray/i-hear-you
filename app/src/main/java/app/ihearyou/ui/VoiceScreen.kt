@@ -428,8 +428,12 @@ private fun RecentPlate(notes: List<Note>) {
                     Delivery.RECORDING -> stringResource(R.string.voice_state_recording)
                     Delivery.PROCESSING -> stringResource(R.string.voice_state_processing)
                     Delivery.SAVED -> stringResource(R.string.voice_state_saved)
-                    Delivery.SENT -> stringResource(R.string.voice_state_sent, stringResource(n.destination.labelRes))
-                    Delivery.FAILED -> stringResource(R.string.voice_state_failed, stringResource(n.destination.labelRes))
+                    Delivery.SENT -> stringResource(
+                        if (n.savedAs == null) R.string.voice_state_sent_not_saved else R.string.voice_state_sent,
+                        stringResource(n.destination.labelRes),
+                    )
+                    Delivery.FAILED -> if (n.savedAs == null) stringResource(R.string.voice_state_not_saved)
+                    else stringResource(R.string.voice_state_failed, stringResource(n.destination.labelRes))
                 }
                 Text(
                     status + if (n.transcript) " · " + stringResource(R.string.voice_state_transcript) else "",

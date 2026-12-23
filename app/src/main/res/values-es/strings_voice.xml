@@ -74,6 +74,9 @@
     <string name="voice_state_saved">GUARDADA</string>
     <string name="voice_state_sent">GUARDADA · ENVIADA: %1$s</string>
     <string name="voice_state_failed">GUARDADA · FALLÓ %1$s</string>
+    <string name="voice_state_not_saved">NO GUARDADA</string>
+    <string name="voice_state_sent_not_saved">ENVIADA: %1$s · NO GUARDADA</string>
+    <string name="voice_save_error">No se pudo guardar: %1$s</string>
     <string name="voice_state_transcript">TRANSCRIPCIÓN</string>
     <string name="voice_retry">Reintentar</string>
     <string name="voice_delete">Eliminar</string>
@@ -125,6 +128,8 @@
     <string name="voice_notif_micfail_body">Lo grabado hasta entonces está guardado.</string>
     <string name="voice_notif_failed_title">%1$s: no enviada</string>
     <string name="voice_notif_failed_body">La grabación está guardada (%1$s). Reintentar la envía de nuevo.</string>
+    <string name="voice_notif_unsaved_title">Nota de voz no guardada</string>
+    <string name="voice_notif_unsaved_body">No se pudo escribir en su carpeta. I Hear You conserva la grabación: revise la carpeta en la pantalla Voz y toque Reintentar en la lista de notas.</string>
     <string name="voice_notif_share_title">Nota de voz lista para compartir</string>
     <string name="voice_notif_share_body">Toque para elegir una app.</string>
     <string name="voice_share_title">Compartir nota de voz</string>

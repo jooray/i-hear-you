@@ -273,26 +273,38 @@ class VoiceNotes(
         progress(context.getString(R.string.voice_status_saving), note)
         val id = note.id
         val wav = store.wav(id)
-        val m4a = store.m4a(id)
+        val base = store.baseName(note.startedAt)
+        note = save(note)
+        if (settings.transcription != Transcription.AUDIO && !note.transcript && wav.exists()) {
+            note = transcribe(note, wav, base)
+        }
+        if (WorkingFiles.wavDone(store.m4a(id).length() > 0, settings.transcription, note.transcript)) wav.delete()
+        deliver(note)
+    }
+
+    /**
+     * Encodes the recording and copies it to the user's folder. When that fails (the folder is gone,
+     * no space) the note has no [Note.savedAs] and carries the error; the working copy stays.
+     */
+    private fun save(start: Note): Note {
+        var note = start
+        val wav = store.wav(note.id)
+        val m4a = store.m4a(note.id)
         val base = store.baseName(note.startedAt)
         try {
             if (!m4a.exists() || m4a.length() == 0L) AacEncoder.encode(wav, m4a)
             if (note.savedAs == null) {
-                note = note.copy(savedAs = store.export(m4a, "$base.m4a", AacEncoder.MIME, settings.folderUri))
+                note = note.copy(savedAs = store.export(m4a, "$base.m4a", AacEncoder.MIME, settings.folderUri), error = null)
                 store.put(note)
                 log("voice: saved ${note.savedAs}")
             }
         } catch (t: Throwable) {
             // the working copy stays in app storage and is listed with its error
             log("voice: saving failed: ${t.message}")
-            note = note.copy(error = "save: ${t.message}")
+            note = note.copy(error = context.getString(R.string.voice_save_error, t.message ?: t.javaClass.simpleName))
             store.put(note)
         }
-        if (settings.transcription != Transcription.AUDIO && !note.transcript && wav.exists()) {
-            note = transcribe(note, wav, base)
-        }
-        if (note.transcript || settings.transcription == Transcription.AUDIO) wav.delete()
-        deliver(note)
+        return note
     }
 
     private suspend fun transcribe(start: Note, wav: File, base: String): Note {
@@ -355,7 +367,7 @@ class VoiceNotes(
         if (withText) copyToClipboard(transcript!!)
         try {
             when (note.destination) {
-                Destination.SAVE -> Unit
+                Destination.SAVE -> if (note.savedAs == null) error(note.error ?: context.getString(R.string.voice_state_not_saved))
                 Destination.WEBHOOK -> {
                     val url = settings.webhookTarget ?: error(context.getString(R.string.voice_webhook_missing))
                     val meta = JSONObject()
@@ -380,10 +392,12 @@ class VoiceNotes(
                 }
                 Destination.SHARE -> share(m4a, if (withText) transcript else null, textOnly)
             }
-            note = note.copy(delivery = if (note.destination == Destination.SAVE) Delivery.SAVED else Delivery.SENT, error = null)
+            note = note.copy(delivery = if (note.destination == Destination.SAVE) Delivery.SAVED else Delivery.SENT, error = if (note.savedAs == null) note.error else null)
             store.put(note)
             log("voice: ${note.destination.name.lowercase()} done for ${note.id}")
             if (note.destination != Destination.SAVE && note.destination != Destination.SHARE) Tones.play(Tones.Cue.SENT)
+            // it went out, but the copy in the user's folder is missing: say so (a retry would send it again)
+            if (note.savedAs == null && note.destination != Destination.SHARE) notifyNotSaved(retryId = null)
         } catch (t: Throwable) {
             val raw = MarmotHost.readable(context, t)
             val why = if (raw.contains("EPERM")) context.getString(R.string.voice_net_error) else raw
@@ -391,11 +405,15 @@ class VoiceNotes(
             store.put(note)
             log("voice: ${note.destination.name.lowercase()} failed for ${note.id}: $why")
             Tones.play(Tones.Cue.FAILED)
-            notify(
-                context.getString(R.string.voice_notif_failed_title, context.getString(note.destination.labelRes)),
-                context.getString(R.string.voice_notif_failed_body, note.savedAs ?: name),
-                note.id,
-            )
+            if (note.savedAs == null) {
+                notifyNotSaved(note.id)
+            } else {
+                notify(
+                    context.getString(R.string.voice_notif_failed_title, context.getString(note.destination.labelRes)),
+                    context.getString(R.string.voice_notif_failed_body, note.savedAs),
+                    note.id,
+                )
+            }
         }
     }
 
@@ -421,7 +439,9 @@ class VoiceNotes(
             notifications.cancel(NOTIF_RESULT)
             pipeline.withLock {
                 try {
-                    deliver(note.copy(destination = destination ?: note.destination, delivery = Delivery.PROCESSING))
+                    val again = note.copy(destination = destination ?: note.destination, delivery = Delivery.PROCESSING)
+                    // a note whose saving failed is saved first
+                    deliver(if (again.savedAs == null) save(again) else again)
                 } finally {
                     stage = null
                     notifications.cancel(NOTIF_PROGRESS)
@@ -600,6 +620,9 @@ class VoiceNotes(
                 .build(),
         )
     }
+
+    private fun notifyNotSaved(retryId: String?) =
+        notify(context.getString(R.string.voice_notif_unsaved_title), context.getString(R.string.voice_notif_unsaved_body), retryId)
 
     private fun notify(title: String, body: String, retryId: String?) {
         val b = NotificationCompat.Builder(context, CHANNEL)

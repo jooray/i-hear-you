@@ -74,6 +74,9 @@
     <string name="voice_state_saved">ULOŽENO</string>
     <string name="voice_state_sent">ULOŽENO · ODESLÁNO: %1$s</string>
     <string name="voice_state_failed">ULOŽENO · %1$s SELHAL</string>
+    <string name="voice_state_not_saved">NEULOŽENO</string>
+    <string name="voice_state_sent_not_saved">ODESLÁNO: %1$s · NEULOŽENO</string>
+    <string name="voice_save_error">Uložení selhalo: %1$s</string>
     <string name="voice_state_transcript">PŘEPIS</string>
     <string name="voice_retry">Zkusit znovu</string>
     <string name="voice_delete">Smazat</string>
@@ -125,6 +128,8 @@
     <string name="voice_notif_micfail_body">Co se do té doby nahrálo, je uloženo.</string>
     <string name="voice_notif_failed_title">%1$s: neodesláno</string>
     <string name="voice_notif_failed_body">Nahrávka je uložená (%1$s). Zkusit znovu ji pošle ještě jednou.</string>
+    <string name="voice_notif_unsaved_title">Hlasová poznámka se neuložila</string>
+    <string name="voice_notif_unsaved_body">Nepodařilo se ji zapsat do vaší složky. Nahrávka zůstala v I Hear You: zkontrolujte složku na obrazovce Hlas a v seznamu poznámek klepněte na Zkusit znovu.</string>
     <string name="voice_notif_share_title">Hlasová zpráva je připravená ke sdílení</string>
     <string name="voice_notif_share_body">Klepněte a vyberte aplikaci.</string>
     <string name="voice_share_title">Sdílet hlasovou zprávu</string>

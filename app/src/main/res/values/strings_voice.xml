@@ -74,6 +74,9 @@
     <string name="voice_state_saved">SAVED</string>
     <string name="voice_state_sent">SAVED · SENT: %1$s</string>
     <string name="voice_state_failed">SAVED · %1$s FAILED</string>
+    <string name="voice_state_not_saved">NOT SAVED</string>
+    <string name="voice_state_sent_not_saved">SENT: %1$s · NOT SAVED</string>
+    <string name="voice_save_error">Saving failed: %1$s</string>
     <string name="voice_state_transcript">TRANSCRIPT</string>
     <string name="voice_retry">Retry</string>
     <string name="voice_delete">Delete</string>
@@ -125,6 +128,8 @@
     <string name="voice_notif_micfail_body">What was recorded until then is saved.</string>
     <string name="voice_notif_failed_title">%1$s: not sent</string>
     <string name="voice_notif_failed_body">The recording is saved (%1$s). Retry sends it again.</string>
+    <string name="voice_notif_unsaved_title">Voice note not saved</string>
+    <string name="voice_notif_unsaved_body">It could not be written to your folder. I Hear You still has the recording: check the folder on the Voice screen, then tap Retry in the list of notes.</string>
     <string name="voice_notif_share_title">Voice note ready to share</string>
     <string name="voice_notif_share_body">Tap to choose an app.</string>
     <string name="voice_share_title">Share voice note</string>
