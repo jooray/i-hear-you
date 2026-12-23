@@ -65,6 +65,7 @@
     <string name="voice_folder_choose">Vybrať priečinok</string>
     <string name="voice_folder_reset">Predvolený</string>
     <string name="voice_folder_hint">Nahrávky (.m4a) a prepisy (.txt) sa ukladajú sem, takže ich môže vziať synchronizačná aplikácia ako Syncthing.</string>
+    <string name="voice_folder_lost">vybraný priečinok nie je dostupný. Vyberte ho znova.</string>
 
     <string name="voice_recent_title">Posledné správy</string>
     <string name="voice_recent_empty">Zatiaľ žiadne správy.</string>

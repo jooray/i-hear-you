@@ -304,7 +304,11 @@ class VoiceNotes(
         } catch (t: Throwable) {
             // the working copy stays in app storage and is listed with its error
             log("voice: saving failed: ${t.message}")
-            note = note.copy(error = context.getString(R.string.voice_save_error, t.message ?: t.javaClass.simpleName))
+            // access to the chosen folder is gone (deleted, or the permission was withdrawn): say it in words
+            val noFolder = settings.folderUri != null && m4a.length() > 0 &&
+                (t is SecurityException || t is java.io.FileNotFoundException || t is IllegalArgumentException)
+            val why = if (noFolder) context.getString(R.string.voice_folder_lost) else t.message ?: t.javaClass.simpleName
+            note = note.copy(error = context.getString(R.string.voice_save_error, why))
             store.put(note)
         }
         return note

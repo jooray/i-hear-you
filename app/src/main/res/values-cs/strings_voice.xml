@@ -65,6 +65,7 @@
     <string name="voice_folder_choose">Vybrat složku</string>
     <string name="voice_folder_reset">Výchozí</string>
     <string name="voice_folder_hint">Nahrávky (.m4a) a přepisy (.txt) se ukládají sem, takže je může převzít synchronizační aplikace jako Syncthing.</string>
+    <string name="voice_folder_lost">vybraná složka není dostupná. Vyberte ji znovu.</string>
 
     <string name="voice_recent_title">Poslední zprávy</string>
     <string name="voice_recent_empty">Zatím žádné zprávy.</string>

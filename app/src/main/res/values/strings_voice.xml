@@ -65,6 +65,7 @@
     <string name="voice_folder_choose">Choose folder</string>
     <string name="voice_folder_reset">Use default</string>
     <string name="voice_folder_hint">Recordings (.m4a) and transcripts (.txt) are saved here, so a sync app like Syncthing can pick them up.</string>
+    <string name="voice_folder_lost">the chosen folder is gone. Choose it again.</string>
 
     <string name="voice_recent_title">Recent notes</string>
     <string name="voice_recent_empty">No notes yet.</string>

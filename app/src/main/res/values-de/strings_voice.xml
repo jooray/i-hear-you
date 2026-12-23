@@ -65,6 +65,7 @@
     <string name="voice_folder_choose">Ordner wählen</string>
     <string name="voice_folder_reset">Standard</string>
     <string name="voice_folder_hint">Aufnahmen (.m4a) und Transkripte (.txt) werden hier gespeichert, damit eine Sync-App wie Syncthing sie übernehmen kann.</string>
+    <string name="voice_folder_lost">Der gewählte Ordner ist nicht verfügbar. Bitte neu wählen.</string>
 
     <string name="voice_recent_title">Letzte Nachrichten</string>
     <string name="voice_recent_empty">Noch keine Nachrichten.</string>

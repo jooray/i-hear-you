@@ -65,6 +65,7 @@
     <string name="voice_folder_choose">Elegir carpeta</string>
     <string name="voice_folder_reset">Predeterminada</string>
     <string name="voice_folder_hint">Las grabaciones (.m4a) y transcripciones (.txt) se guardan aquí, para que una app de sincronización como Syncthing las recoja.</string>
+    <string name="voice_folder_lost">la carpeta elegida no está disponible. Elíjala de nuevo.</string>
 
     <string name="voice_recent_title">Notas recientes</string>
     <string name="voice_recent_empty">Aún no hay notas.</string>

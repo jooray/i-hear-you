@@ -1,11 +1,12 @@
 # Changelog
 
-## Unreleased
+## 0.3.5 (2026-12-24)
 
 ### Fixed
 
 - A voice note that could not be written to your folder (the folder is gone, no space) read as
-  saved. It now says "not saved", tells you in a notification, and Retry saves it.
+  saved. It now says "not saved", tells you in a notification, and Retry saves it. When the
+  folder is gone the note says that, instead of a system error.
 - When encoding a note failed or the app was killed during it, the only complete copy of the
   recording was deleted. It now stays until the encoded file is whole.
 - A note that was sent but could not be saved has Retry too, and it only saves; a second tap on
