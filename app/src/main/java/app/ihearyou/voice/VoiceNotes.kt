@@ -405,7 +405,8 @@ class VoiceNotes(
             log("voice: ${note.destination.name.lowercase()} done for ${note.id}")
             if (note.destination != Destination.SAVE && note.destination != Destination.SHARE) Tones.play(Tones.Cue.SENT)
             // it went out, but the copy in the user's folder is missing: say so (a retry then only saves)
-            if (note.savedAs == null) notifyNotSaved(note)
+            // except after Share: its own notification opens the share sheet, and the list says not saved
+            if (note.savedAs == null && note.destination != Destination.SHARE) notifyNotSaved(note)
         } catch (t: Throwable) {
             val raw = MarmotHost.readable(context, t)
             val why = if (raw.contains("EPERM")) context.getString(R.string.voice_net_error) else raw

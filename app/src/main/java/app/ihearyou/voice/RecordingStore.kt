@@ -80,7 +80,7 @@ class RecordingStore(private val context: Context) {
 
     @Synchronized
     fun put(note: Note) {
-        File(dir(note.id), "note.json").writeText(note.json().toString())
+        WorkingFiles.writeWhole(File(dir(note.id), "note.json")) { it.writeText(note.json().toString()) }
         reload()
     }
 
